@@ -7,7 +7,7 @@ Minimal Magisk module for the HTC 5G Hub (Android 9, Magisk 31.1).
 - **v1.1** (`versionCode 2`): current source in this repository and `dist/immersive_full_policy-v1.1.zip`; adds the 5-second watcher described below.
 - **v1.0** (`versionCode 1`): initial one-shot version; its ZIP is retained as `dist/immersive_full_policy-v1.0.zip`.
 
-As of 2026-12-28, the HTC 5G Hub had v1.0 installed and enabled. v1.1 is provided as source and ZIP; it was not installed on the Hub as part of this repository import.
+On 2026-12-28, v1.0 was upgraded in place to v1.1 on the HTC 5G Hub with a normal reboot. v1.1 is the installed version.
 
 ## What it does
 
@@ -34,6 +34,15 @@ adb shell settings get global policy_control
 Expected: `immersive.full=*`
 
 Open a normal app; the status bar and navigation bar should be hidden. Swipe from the screen edge to show them temporarily.
+
+## Deployment verification (2026-12-28)
+
+- Installed from `dist/immersive_full_policy-v1.1.zip` through Magisk and rebooted normally on the HTC 5G Hub.
+- After reboot: `module.prop` is `version=v1.1`, `versionCode=2`; `service.sh` SHA-256 is `f3eab6db863157f9a90723986c4859968a182fc994370d346db2354e3ecf6d66`.
+- The watcher process was running: `/sbin/.magisk/busybox/busybox sh /data/adb/modules/immersive_full_policy/service.sh`.
+- `settings get global policy_control` returned `immersive.full=*`.
+- After `settings delete global policy_control`, the watcher restored `immersive.full=*` within about 4 seconds.
+- After changing the value to `immersive.status=*`, the watcher restored `immersive.full=*` within about 3 seconds.
 
 ## Automatic re-application
 
@@ -63,9 +72,9 @@ To restore the original state (no forced immersive policy), run:
 adb shell settings delete global policy_control
 ```
 
-The original policy values and full settings snapshots are in the backup directory created before the test.
+The pre-upgrade backup and original settings snapshots are kept outside this repository with the local device maintenance records.
 
 ## Notes
 
 - On every boot, this module overwrites any existing `policy_control` value with `immersive.full=*`.
-- The global setting was validated manually on the device before the module was created. The v1.0 module was subsequently installed and remained enabled on the HTC 5G Hub during the v1.0.0 driver deployment and acceptance on 2026-12-28. v1.1 is a later source revision and was not installed during that acceptance.
+- The global setting was validated manually on the device before the module was created. v1.0 was installed first and remained enabled during the v1.0.0 driver deployment and acceptance; v1.1 was subsequently installed over it by Magisk on 2026-12-28 and verified as described above.
